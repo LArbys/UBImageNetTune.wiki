@@ -36,6 +36,6 @@ This is our custom caffe [link](https://github.com/LArbys/caffe).
 
 * I maintain a "stable" copy that can be setup using config/setup_caffe_env.sh
 
-## Runing the training
+## Running the training
 
 Setting up the environment is probably the hardest part.
