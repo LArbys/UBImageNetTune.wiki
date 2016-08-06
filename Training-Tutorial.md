@@ -96,6 +96,6 @@ OK, go into another screen session. (A new shell session, another time to setup 
 
    python plot_training.py log_1a.txt
 
-After a couple of hours training, you should see something like
+After several of hours training, you should see something like
 
 
