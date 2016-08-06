@@ -15,26 +15,33 @@ Begin by getting the tutorial code:
      git clone https://github.com/LArbys/UBImageNetTune.git
      cd UBImageNetTune
 
-We now assume we'll be in the UBImageNetTune directory.
+We now assume we'll be in the UBImageNetTune directory. 
+
+One can setup most of the software on nudot using
+
+    source setup_env.sh
+
+But to setup things individually or modify the setup to use your own copy of the dependencies, one can do the following.
 
 First, setup ROOT (we use a copy on the computer). This should be setup by default. Try 'root -b'.  If not, run
   
-     source setup_root.sh
+     source config/setup_root6.sh
 
 Next, setup Caffe
 
-     source setup_caffe_env.sh
+     source config/setup_caffe_env.sh
 
 Next, we need to have LArCV. If you've installed it already, go to your LArCV folder and set it up.  
 
      cd [your LArCV folder]
-     source configure.sh
+     source config/configure.sh
 
 Otherwise, build it (ROOT and caffe must be setup)
 
      git clone https://github.com/LArbys/LArCV.git
      cd LArCV
      source configure.sh
+     make -j4
      cd ../
 
 OK. If everything worked the following should work after typing in the commands
@@ -102,9 +109,9 @@ Particularly important are the prototxt file and the input ROOT File. The protot
 
      layer {
        name: "data"
-      type: "ROOTData"
-      top: "data"
-      top: "label"
+       type: "ROOTData"
+       top: "data"
+       top: "label"
        root_data_param {
        batch_size: 20
         filler_config: "filler_testing.cfg"
@@ -124,7 +131,7 @@ This block configures the custom Caffe layer they we wrote to work with LArCV.  
        #InputFiles: ["/mnt/disk1/production/v04/train_sample/pmt_weight_ext_part000b_wroi.root"] 
      ...
 
-You'll see lines that specify the input file.  You need to make sure that this coordinates with the file listed in the analyze_test_data.py.  Why listed twice? The 'filler_testing.cfg' tells the network what file we are using.  But the analysis script also reads the input file and calculates the PE per event in the beam window.  We are attempting to collate the network score with this auxillary data to later analysis.  You might do something similar in the future (looking at momentum or energy of a particle or neutrino interaction versus the network neutrino score for example).
+You'll see lines that specify the input file.  You need to make sure that this coordinates with the file listed in the analyze_test_data.py.  Why listed twice? The 'filler_testing.cfg' tells the network what file we are using.  But the analysis script also reads the input file and calculates the PE per event in the beam window.  We are attempting to collate the network score with this auxillary data for later analysis.  You might do something similar in the future (looking at momentum or energy of a particle or neutrino interaction versus the network neutrino score for example).
 
 OK. Let's try running the script:
 
@@ -166,7 +173,7 @@ Open this file with ROOT and then check out the contents:
      TFile*		out_valpmtweight_netanalysis.root	
       KEY: TTree	net;1	net output
 
-Note that we typed in '.ls' into the ROOT interpretter command line to get a list of the ROOT file contents. ROOT files have a file-system like organization.
+Note that we typed in '.ls' into the ROOT interpreter command line to get a list of the ROOT file contents. ROOT files have a file-system like organization.
 
 To get what's in the tree type
 
@@ -177,10 +184,12 @@ There will be a branch for the network score, 'nuprob', and a branch which carri
 ### Tutorial One Exercise: 
 
 #### One-A: repeat simple score plot
-Write a script, either in pyROOT or CINT, to plot the neutrino score ('nuprob' branch) for a label of 0 and a label of 1.  Normalize both histograms by area. Overlay into the same plot. Note, the script is configured to only use 100 events. Change it to include 10000. Look at nuscore_plot.png for an example of what your plot should look like.
+Write a script, either in pyROOT or CINT, to plot the neutrino score ('nuprob' branch) for a label of 0 and a label of 1.  Normalize both histograms by area. Overlay into the same plot. Note, the script is configured to only use 100 events. Change it to include 10000. Look at `nuscore_plot.png` for an example of what your plot should look like.
+
+![Example Score](https://github.com/LArbys/UBImageNetTune/blob/master/pngs/nuscore_plot.png)
 
 #### One-B: analyze truth quantities versus neutrino-score
-The file we trained on was filtered to have clear CC-inclusive events, defined by (1) a clear muon and (2) at least one proton that had a certain energy.  How does this extend to a looser CC-inclusive sample?  Try running the code on: /mnt/disk1/production/v04/train_sample/val.root.  Use the particle ROI information to understand score versus 
+The file we trained on was filtered to have clear CC-inclusive events, defined by (1) a clear muon and (2) at least one proton that had a certain energy.  How does this extend to a looser CC-inclusive sample?  Try running the code on: `/mnt/disk1/production/v04/train_sample/val.root`.  Use the particle ROI information to understand score versus 
 
   1. Neutrino energy
   2. Muon momentum
@@ -194,4 +203,4 @@ The file we trained on was filtered to have clear CC-inclusive events, defined b
 
 Note that one should use a cut for label==1.
 
-These are all interesting questions, we would like to know. Some hints on how to do this.  Use analyze_test_data.py to get the neutrino score. Note that the output ROOT tree has an entry number branch. This corresponds to the entry number of the original LArCV ROOT file.  Use a LArCV code to analyze the contents of the LArCV file. Output it to a ROOT Tree. Either bring in the neutrino score in the LArCV code, or merge the two trees using PANDAS.
+These are all interesting questions, we would like to know. Some hints on how to do this.  Use `analyze_test_data.py` to get the neutrino score. Note that the output ROOT tree has an entry number branch. This corresponds to the entry number of the original LArCV ROOT file.  Use a LArCV code to analyze the contents of the LArCV file. Output it to a ROOT Tree. Either bring in the neutrino score in the LArCV code, or merge the two trees using PANDAS.
