@@ -2,6 +2,8 @@
 
 We'll describe how to use the LArCV code and our custom Caffe to fine-tune a GoogLeNet model that has been trained by ImageNet to classify neutrino events from empty off-beam events.
 
+Note, we assume you've looked at all the introductory material explaining how convolutional neural networks work. This is just to tell you how training with Caffe and LArCV works.
+
 
 ## Setting up the environments
 
@@ -48,7 +50,35 @@ Note that training takes hours to days, maybe even weeks. We need to be able to 
 
 Once in a screen session (remember you'll have to setup your environment again by sourcing `setup_env.sh`).  To start the training run:
 
-    caffe train -solver solver_rmsprop.prototxt -weights bvlc_googlenet.caffemodel
+    caffe train -solver solver_rmsprop.prototxt -weights bvlc_googlenet.caffemodel -gpu 0
+
+We're training the network on GPU 0.  We specify so that we don't interfere with someone else's job. To check what is running on the GPU use the command
+
+   nvidia-smi
+
+You'll see an output:
+
+    +------------------------------------------------------+                       
+    | NVIDIA-SMI 352.68     Driver Version: 352.68         |                       
+    |-------------------------------+----------------------+----------------------+
+    | GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+    | Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+    |===============================+======================+======================|
+    |   0  GeForce GTX TIT...  Off  | 0000:01:00.0      On |                  N/A |
+    | 22%   27C    P8    15W / 250W |     56MiB / 12284MiB |      0%      Default |
+    +-------------------------------+----------------------+----------------------+
+    |   1  GeForce GTX TIT...  Off  | 0000:02:00.0     Off |                  N/A |
+    | 22%   24C    P8    13W / 250W |     23MiB / 12287MiB |      0%      Default |
+    +-------------------------------+----------------------+----------------------+
+                                                                                   
+    +-----------------------------------------------------------------------------+
+    | Processes:                                                       GPU Memory |
+    |  GPU       PID  Type  Process name                               Usage      |
+    |=============================================================================|
+    |    0      1711    G   /usr/bin/X                                      32MiB |
+    +-----------------------------------------------------------------------------+
+
+This says that X-windows is using GPU 0. Note that `-gpu 0` will have the network run on GPU 1, while `-gpu 1` will run on GPU 0.  I don't know why it's numbered so oddly. Training/analysis jobs using caffe and the GPU will show up as caffe or python and will take up most of the memory.
 
 You'll see a lot of output. Stuff like this:
 
@@ -90,7 +120,7 @@ The caffe model file contains the current parameter values of the network.  We'l
 
 OK. Now remove the files that were mode. We will restart the training, now sending all output into a text file:
 
-    caffe train -solver solver_rmsprop.prototxt -weights bvlc_googlenet.caffemodel >& log_1a.txt
+    caffe train -solver solver_rmsprop.prototxt -weights bvlc_googlenet.caffemodel -gpu 0 >& log_1a.txt
 
 OK, go into another screen session. (A new shell session, another time to setup the environment.)  Use the script, `plot_training.py`, to make a PNG plotting the loss and accuracy.
 
@@ -98,4 +128,79 @@ OK, go into another screen session. (A new shell session, another time to setup 
 
 After several of hours training, you should see something like
 
+![Example Loss and Accuracy](https://github.com/LArbys/UBImageNetTune/blob/master/pngs/loss_acc_example.png)
+
+On the right, you'll want to see both the training (black) and test (red) accuracy rise together. If the training one rises and the testing accuracy stays low, you're over training.  If this occurs you'll have to try a number of techniques to prevent it.
+
+### Configuring the training
+
+There are a number of parameters at your disposable to control the training. These are in the `solver_rmsprop.prototxt` file. Note that there are many different optimizers one can use to train these networks. This is an example of using RMS prop (for others see the Caffe documentation).  We'll over some of the more basic dials:
+
+   # The train/test net protocol buffer definition
+   train_net: "bvlc_googlenet_train.prototxt"
+   test_net:  "bvlc_googlenet_val.prototxt"
+   # test_iter specifies how many forward passes the test should carry out.
+   # In the case of MNIST, we have test batch size 100 and 100 test iterations,
+   iter_size: 1
+   # covering the full 10,000 testing images.
+   test_iter: 100
+   # Carry out testing every 500 training iterations.
+   test_interval: 100
+   # The base learning rate, momentum and the weight decay of the network.
+   base_lr: 0.00004
+   momentum: 0.0
+   weight_decay: 0.0
+   # The learning rate policy
+   lr_policy: "inv"
+   gamma: 0.0002
+   power: 0.75
+   # Display every 20 iterations
+   display: 20
+   # The maximum number of iterations
+   max_iter: 100000
+   # snapshot intermediate results
+   snapshot: 2500
+   snapshot_prefix: "snapshot_rmsprop_googlenet"
+   # solver mode: CPU or GPU
+   solver_mode: GPU
+   type: "RMSProp"
+   rms_decay: 0.90
+
+Useful dials
+* base_lr:  this is the factor that controls how big the changes to the network parameters can be.  Too small and the training goes nowhere. To big and the loss will stay big or diverge.  The rule of thumb I've seen is find the value at which the network starts to diverge and divide by 2.  You'll start, monitor, stop, and adjust to find the best hyper-parameter.
+* train_net: this tells caffe the prototxt to use to configure the training network
+* test_net: this tells caffe the prototxt to use to configure the testing network
+* iter_size: `batch_size` (in the network prototxts) times `iter_size`
+* test_iter: number of images to average over equals `iter_size` times `batch_size` of the testing net
+* weight_decay: constrains the weights to fall back to zero over time. a form of regularization.
+* max_iter: number of iterations to run
+* snapshot: number of iterations before caffe will save a snapshot.  this is useful, because one can let the network train until it starts to become overtrained.  Then one stops the training and uses the snapshot before overtraining occurs. (A method refer to as 'early-stopping'.)
+
+### The Network Prototxt Files
+
+Above `bvlc_googlenet_train.prototxt` and `bvlc_googlenet_test.prototxt` define the network.  Refer to Caffe documentation to how to set this up.  In this tutorial, I'll go into more detail about how we use this to tell Caffe to read in images stored in the LArCV format.
+
+In the network prototxt files you'll find that the first layer defines the data.
+
+    layer {
+      name: "data"
+      type: "ROOTData"
+      top: "data"
+      top: "label"
+      root_data_param {
+        batch_size: 8
+        filler_config: "filler.cfg"
+        filler_name: "train"
+      }
+    }
+
+`type: "ROOTData"` tells caffe to use our interface (kept in `app/APICaffe`) in the LArCV repo.  `batch_size` of course controls the size of the batch.  The configuration of the LArCV interface occurs in another file, `filler.cfg`.  Note that such config files can contain many configurations. We select the one we want with the `filler_name` variable.
+
+The [filler.cfg](https://github.com/LArbys/UBImageNetTune/blob/master/filler.cfg) file (follow the link to look at it), is an extension of a LArCV process driver configuration file.
+
+In `ProcessType` field, you'll see a list of processor names.  One can write a process to perform whatever image manipulation one needs before sending the image in. This is useful for implementing data augmentation strategies.  The basic one in the file is `ADCThreshold`. It defines the minimum and maximum range of values in the image.  The associated `ProcessName` field gives a unique name to each of the different processes.
+
+The last process should always be `SimpleFiller`.  It takes the image produced by the most recent filter in the list and gives it to Caffe.
+
+These processors require parameters, of course.  Following the above fields, you'll see a block of parameters called `ProcessList`.  This is where the parameters of the different processes go.  Which process the block of parameters is sent to is determine by the unique name in `ProcessName`.
 
