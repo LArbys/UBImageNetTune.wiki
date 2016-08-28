@@ -4,10 +4,16 @@ We'll describe how to use the LArCV code and our custom Caffe to fine-tune a Goo
 
 Note, we assume you've looked at all the introductory material explaining how convolutional neural networks work. This is just to tell you how training with Caffe and LArCV works.
 
+## Getting the scripts
+
+Clone the repository
+
+    git clone https://github.com/LArbys/UBImageNetTune
+
 
 ## Setting up the environments
 
-The following is software we need to setup for the training to work. On nudot, the script setup_env.sh should setup the environment variables in your shell. Note: you will probably have your own version of LArCV. Change config/setup_larcv.sh to point to it. (But please don't check the change into the repo.)
+The following is software we need to setup for the training to work. Go into the UBImageNetTune folder.  On nudot, the script setup_env.sh should setup the environment variables in your shell. Note: you will probably have your own version of LArCV. Change config/setup_larcv.sh to point to it. (But please don't check the change into the repo.)
 
 ### CUDA
 
