@@ -54,33 +54,33 @@ The way one specifies which layers are in the graph and how they are configured 
 
 Here is an example of one such block in the prototxt file that describes our training [network](https://github.com/LArbys/UBImageNetTune/blob/master/bvlc_googlenet_train.prototxt):
 
-  layer {
-    name: "conv1/7x7_s2"
-    type: "Convolution"
-    bottom: "data"
-    top: "conv1/7x7_s2"
-    param {
-      lr_mult: 0.1
-      decay_mult: 0
-    }
-    param {
-      lr_mult: 1
-      decay_mult: 0
-    }
-    convolution_param {
-      num_output: 64
-      pad: 3
-      kernel_size: 7
-      stride: 2
-      weight_filler {
-        type: "msra"
+    layer {
+      name: "conv1/7x7_s2"
+      type: "Convolution"
+      bottom: "data"
+      top: "conv1/7x7_s2"
+      param {
+        lr_mult: 0.1
+        decay_mult: 0
       }
-      bias_filler {
-        type: "constant"
-        value: 0.2
+      param {
+        lr_mult: 1
+        decay_mult: 0
+      }
+      convolution_param {
+        num_output: 64
+        pad: 3
+        kernel_size: 7
+        stride: 2
+        weight_filler {
+          type: "msra"
+        }
+        bias_filler {
+          type: "constant"
+          value: 0.2
+        }
       }
     }
-  }
 
 
 There is layer message with a bunch of parameters.  The type of layer is specified and there a bunch of parameter messages inside that are passed to the layer to configure it.
