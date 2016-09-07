@@ -44,6 +44,50 @@ This is our custom caffe [link](https://github.com/LArbys/caffe).
 
 * I maintain a "stable" copy that can be setup using config/setup_caffe_env.sh
 
+## Caffe in a nutshell
+
+Just a few, quick words on how caffe is organized.  For more (and accurate, mostly) details, go [here](http://caffe.berkeleyvision.org/tutorial/).
+
+Network models in caffe are defined as acyclic directed graphs. The nodes of each graph is a type of operation or "layer".  These layers might perform convolutions, pooling, ReLU layers, etc.  
+
+The way one specifies which layers are in the graph and how they are configured and connected is through Google Protocal Buffer files. For more info on Google Protobufs go [here](https://developers.google.com/protocol-buffers/).  These are human readable files that basically contain blocks  (or "messages") of parameters for each layer one wants to construct. 
+
+Here is an example of one such block in the prototxt file that describes our training [network](https://github.com/LArbys/UBImageNetTune/blob/master/bvlc_googlenet_train.prototxt):
+
+  layer {
+    name: "conv1/7x7_s2"
+    type: "Convolution"
+    bottom: "data"
+    top: "conv1/7x7_s2"
+    param {
+      lr_mult: 0.1
+      decay_mult: 0
+    }
+    param {
+      lr_mult: 1
+      decay_mult: 0
+    }
+    convolution_param {
+      num_output: 64
+      pad: 3
+      kernel_size: 7
+      stride: 2
+      weight_filler {
+        type: "msra"
+      }
+      bias_filler {
+        type: "constant"
+        value: 0.2
+      }
+    }
+  }
+
+
+There is layer message with a bunch of parameters.  The type of layer is specified and there a bunch of parameter messages inside that are passed to the layer to configure it.
+
+
+We will pass such prototxt files to caffe to specify the training and testing network.  Actually, the way we do the training in the this tutorial (through caffe's built-in binary) is to give another protocal buffer, solver_rmsprop.prototxt, which configures caffe's solver.  This solver runs the training, performing forward and backwards passes and managing the strategy used to update the network weights.
+
 ## Running the training
 
 Setting up the environment is probably the hardest part.
