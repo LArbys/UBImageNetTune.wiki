@@ -174,7 +174,7 @@ OK. Now remove the files that were mode. We will restart the training, now sendi
 
 OK, go into another screen session. (A new shell session, another time to setup the environment.)  Use the script, `plot_training.py`, to make a PNG plotting the loss and accuracy.
 
-   python plot_training.py log_1a.txt
+    python plot_training.py log_1a.txt
 
 After several of hours training, you should see something like
 
