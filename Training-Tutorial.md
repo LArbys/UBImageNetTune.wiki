@@ -88,6 +88,20 @@ There is layer message with a bunch of parameters.  The type of layer is specifi
 
 We will pass such prototxt files to caffe to specify the training and testing network.  Actually, the way we do the training in the this tutorial (through caffe's built-in binary) is to give another protocal buffer, solver_rmsprop.prototxt, which configures caffe's solver.  This solver runs the training, performing forward and backwards passes and managing the strategy used to update the network weights.
 
+### Side note: visualizing a network
+
+There is a great (webtool here)[http://ethereon.github.io/netscope/#/editor] available to help visualize (and debug) caffe network prototxts.  You can copy your prototxt into the space on the right and it will draw the network.  Tip: to use this, you have to copy the prototxt into your copy-buffer.  On the mac you can do the following:
+
+    cat my-network.prototxt | pbcopy
+
+In this command, the text of the prototxt is printed to standard out (cat my-network.prototxt). But instead of going to standard out, it is piped (using '|') into the command 'pbcopy' which puts it into your copy buffer.
+
+You can then go into the webpage, and hit COMMAND-v to paste the text onto the left.
+
+If you do this to the training network we are using (bvlc_googlenet_train.prototxt), you should see the following:
+
+
+
 ## Running the training
 
 Setting up the environment is probably the hardest part.
