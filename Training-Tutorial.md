@@ -200,35 +200,35 @@ On the right, you'll want to see both the training (black) and test (red) accura
 
 There are a number of parameters at your disposable to control the training. These are in the `solver_rmsprop.prototxt` file. Note that there are many different optimizers one can use to train these networks. This is an example of using RMS prop (for others see the Caffe documentation).  We'll over some of the more basic dials:
 
-   # The train/test net protocol buffer definition
-   train_net: "bvlc_googlenet_train.prototxt"
-   test_net:  "bvlc_googlenet_val.prototxt"
-   # test_iter specifies how many forward passes the test should carry out.
-   # In the case of MNIST, we have test batch size 100 and 100 test iterations,
-   iter_size: 1
-   # covering the full 10,000 testing images.
-   test_iter: 100
-   # Carry out testing every 500 training iterations.
-   test_interval: 100
-   # The base learning rate, momentum and the weight decay of the network.
-   base_lr: 0.00004
-   momentum: 0.0
-   weight_decay: 0.0
-   # The learning rate policy
-   lr_policy: "inv"
-   gamma: 0.0002
-   power: 0.75
-   # Display every 20 iterations
-   display: 20
-   # The maximum number of iterations
-   max_iter: 100000
-   # snapshot intermediate results
-   snapshot: 2500
-   snapshot_prefix: "snapshot_rmsprop_googlenet"
-   # solver mode: CPU or GPU
-   solver_mode: GPU
-   type: "RMSProp"
-   rms_decay: 0.90
+    # The train/test net protocol buffer definition
+    train_net: "bvlc_googlenet_train.prototxt"
+    test_net:  "bvlc_googlenet_val.prototxt"
+    # test_iter specifies how many forward passes the test should carry out.
+    # In the case of MNIST, we have test batch size 100 and 100 test iterations,
+    iter_size: 1
+    # covering the full 10,000 testing images.
+    test_iter: 100
+    # Carry out testing every 500 training iterations.
+    test_interval: 100
+    # The base learning rate, momentum and the weight decay of the network.
+    base_lr: 0.00004
+    momentum: 0.0
+    weight_decay: 0.0
+    # The learning rate policy
+    lr_policy: "inv"
+    gamma: 0.0002
+    power: 0.75
+    # Display every 20 iterations
+    display: 20
+    # The maximum number of iterations
+    max_iter: 100000
+    # snapshot intermediate results
+    snapshot: 2500
+    snapshot_prefix: "snapshot_rmsprop_googlenet"
+    # solver mode: CPU or GPU
+    solver_mode: GPU
+    type: "RMSProp"
+    rms_decay: 0.90
 
 Useful dials
 * base_lr:  this is the factor that controls how big the changes to the network parameters can be.  Too small and the training goes nowhere. To big and the loss will stay big or diverge.  The rule of thumb I've seen is find the value at which the network starts to diverge and divide by 2.  You'll start, monitor, stop, and adjust to find the best hyper-parameter.
