@@ -1,5 +1,7 @@
 # Training Tutorial
 
+For a great, quick introduction to network training, I highly recommend [this](http://cs231n.github.io/neural-networks-3/).
+
 We'll describe how to use the LArCV code and our custom Caffe to fine-tune a GoogLeNet model that has been trained by ImageNet to classify neutrino events from empty off-beam events.
 
 Note, we assume you've looked at all the introductory material explaining how convolutional neural networks work. This is just to tell you how training with Caffe and LArCV works.
@@ -231,7 +233,7 @@ There are a number of parameters at your disposable to control the training. The
     rms_decay: 0.90
 
 Useful dials
-* base_lr:  this is the factor that controls how big the changes to the network parameters can be.  Too small and the training goes nowhere. To big and the loss will stay big or diverge.  The rule of thumb I've seen is find the value at which the network starts to diverge and divide by 2.  You'll start, monitor, stop, and adjust to find the best hyper-parameter.
+* base_lr:  this is the factor that controls how big the changes to the network parameters can be.  Too small and the training goes nowhere. To big and the loss will stay big or diverge.  The rule of thumb I've seen is find the value at which the network starts to diverge and divide by 2.  You'll start, monitor, stop, and adjust to find the best hyper-parameter. 
 * train_net: this tells caffe the prototxt to use to configure the training network
 * test_net: this tells caffe the prototxt to use to configure the testing network
 * iter_size: `batch_size` (in the network prototxts) times `iter_size`
