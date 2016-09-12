@@ -33,9 +33,9 @@ Inescapable.
 
 This is how we store the images along with meta data used as ground truth.
 
-* you should have built your own version. Follow instructions on website.
-* but there is a copy you can setup using config/setup_larcv.sh (edit this to point to your own LArCV copy).
-* warning the default LArCV is my development copy and will change (and break) often
+* For this tutorial, it is OK to use the default version pointed to in config/setup_larcv.sh.
+* The default copy in the script is suppose to be a "stable" version which I will only update if things work.
+* However, once you start doing things, like writing your own image manipulation operations that get passed into the network or defining your own images for training, you will need your own version. Follow instructions on [website](https://github.com/LArbys/LArCV) to build it.
 
 
 ### Caffe LArbys
