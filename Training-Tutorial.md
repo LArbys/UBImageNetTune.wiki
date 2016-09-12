@@ -100,7 +100,7 @@ You can then go into the webpage, and hit COMMAND-v to paste the text onto the l
 
 If you do this to the training network we are using (bvlc_googlenet_train.prototxt), you should see the following:
 
-
+![NetVisExample](https://github.com/LArbys/UBImageNetTune/blob/master/pngs/net_vis_example.png)
 
 ## Running the training
 
